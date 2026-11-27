@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tictac's warm light-mode palette. -->
+    <color name="tictac_orange">#FF8A3D</color>
+    <color name="tictac_peach">#FFB47F</color>
+    <color name="tictac_sand">#F3DCCB</color>
+    <color name="tictac_cream">#FFF0DF</color>
+    <color name="tictac_ink">#3E2F28</color>
+</resources>

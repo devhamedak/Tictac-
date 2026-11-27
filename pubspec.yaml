@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
 
+  characters: ^1.4.0
   cupertino_icons: ^1.0.8
   drift: ^2.35.4
   drift_flutter: ^0.3.1
@@ -29,15 +30,19 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   build_runner: ^2.17.1
   drift_dev: ^2.35.3
+  sqlite3: ^3.9.2
+  image: ^4.13.1
 
 flutter:
   uses-material-design: true
 
   fonts:
-    - family: NunitoSans
+    - family: Nunito Sans
       fonts:
         - asset: assets/fonts/NunitoSans-Variable.ttf
           weight: 400
+        - asset: assets/fonts/NunitoSans-Variable.ttf
+          weight: 600
         - asset: assets/fonts/NunitoSans-Variable.ttf
           weight: 700
         - asset: assets/fonts/NunitoSans-Variable.ttf

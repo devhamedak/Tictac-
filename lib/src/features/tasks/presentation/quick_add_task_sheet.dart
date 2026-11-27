@@ -1,0 +1,96 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/providers.dart';
+import '../domain/task_title.dart';
+
+/// Opens the quick-add sheet: capture a Task with only its title. No Due
+/// date/time is set implicitly and Priority defaults to None.
+Future<void> showQuickAddTaskSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (context) => const QuickAddTaskSheet(),
+  );
+}
+
+class QuickAddTaskSheet extends ConsumerStatefulWidget {
+  const QuickAddTaskSheet({super.key});
+
+  @override
+  ConsumerState<QuickAddTaskSheet> createState() => _QuickAddTaskSheetState();
+}
+
+class _QuickAddTaskSheetState extends ConsumerState<QuickAddTaskSheet> {
+  final _controller = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    switch (TaskTitle.parse(_controller.text)) {
+      case ValidTaskTitle(:final value):
+        await ref.read(taskRepositoryProvider).createTask(title: value);
+        if (mounted) Navigator.of(context).pop();
+      case BlankTaskTitle():
+        setState(() => _error = 'Enter a title.');
+      case TitleTooLong():
+        setState(
+          () => _error =
+              'Titles can be at most ${TaskTitle.maxLength} characters.',
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 8,
+        bottom: 16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLines: 1,
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.sentences,
+            // No maxLength: over-long input is rejected on submit, never
+            // silently truncated.
+            decoration: InputDecoration(
+              labelText: 'Task title',
+              hintText: 'e.g. Buy milk',
+              errorText: _error,
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+            onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: _submit,
+            icon: const Icon(Icons.add),
+            label: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+}
