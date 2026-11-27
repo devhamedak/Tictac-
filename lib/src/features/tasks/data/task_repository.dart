@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../../core/persistence/app_database.dart';
 import '../../../core/platform/clock.dart';
 import '../domain/task.dart';
+import '../domain/task_title.dart';
 
 /// Application boundary for capturing and reading Tasks.
 abstract interface class TaskRepository {
@@ -41,12 +42,22 @@ final class DriftTaskRepository implements TaskRepository {
 
   @override
   Future<Task> createTask({required String title}) async {
+    final result = TaskTitle.parse(title);
+    if (result is! ValidTaskTitle) {
+      throw ArgumentError.value(
+        title,
+        'title',
+        'must be a non-blank title of at most ${TaskTitle.maxLength} '
+            'characters',
+      );
+    }
+
     final now = _clock.now();
     final row = await _db
         .into(_db.tasks)
         .insertReturning(
           TasksCompanion(
-            title: Value(title),
+            title: Value(result.value),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
