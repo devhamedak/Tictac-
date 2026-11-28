@@ -30,6 +30,7 @@ class $CategoriesTable extends Categories
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL UNIQUE COLLATE NOCASE',
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -109,6 +110,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   final int id;
 
   /// Required, trimmed; unique without regard to case.
+  ///
+  /// A custom constraint replaces drift's generated nullability clause, so
+  /// `NOT NULL` is restated explicitly.
   final String name;
   final DateTime createdAt;
   const CategoryRow({

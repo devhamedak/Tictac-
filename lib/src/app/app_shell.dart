@@ -22,8 +22,10 @@ class AppShell extends StatelessWidget {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
+        // Tapping a destination always lands on that section's root, so
+        // Categories shows the list even though the app opens in Inbox.
         onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+            shell.goBranch(index, initialLocation: true),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.wb_sunny_outlined),

@@ -1,53 +1,54 @@
 # Tictac
 
-A warm, offline, account-free Android task manager.
+A warm, calm, fully offline task manager for Android 8.0 (API 26) and newer.
+No account, no backend, no ads, no tracking — Tasks live in a local SQL
+database on the device.
 
-Tictac opens directly into a calm Inbox where you can capture a Task with just
-a title. Everything stays on the device — no account, no backend, no network.
+## Status
 
-## Stack
-
-- **Flutter** (Android 8.0 / API 26 and newer, portrait phones)
-- **Riverpod** for application state
-- **go_router** for navigation
-- **Drift / SQLite** for versioned, local-first persistence
-- Bundled **Nunito Sans** rounded typography and a hand-drawn checkmark/clock
-  launcher identity (no runtime font fetching)
+v1 tracer bullet: capture a titled Task from a prominent Add Task action into
+a persistent Inbox, with Today / Tasks / Categories bottom navigation and a
+Settings entry in the top app bar.
 
 ## Architecture
 
-The app is feature-first under `lib/src/`, with Flutter-independent domain
-rules (`features/tasks/domain`), Drift persistence (`features/tasks/data`), and
-replaceable platform boundaries (`core/platform`) for the clock, notification
-scheduling, image picking, permissions, and attachment file storage.
+Feature-first Flutter (`lib/src/features/<feature>/{domain,data,presentation}`)
+with a shared app shell (`lib/src/app`) and replaceable platform boundaries
+(`lib/src/core/platform`): clock, reminder scheduling, image picking,
+permissions, and attachment storage are interfaces wired at the composition
+root (`lib/src/app/tictac_app.dart`).
 
-The composition root (`lib/src/app/tictac_app.dart`) wires production
-dependencies; the behavior-test harness swaps in in-memory SQLite and fakes
-through the same constructor.
+- State: Riverpod
+- Navigation: go_router (bottom-nav shell)
+- Persistence: Drift/SQLite, versioned schema from v1; failed opens or
+  migrations surface an error and never silently clear user data
+- Identity: cream/peach/orange palette, bundled Nunito Sans (SIL OFL), and an
+  original checkmark/clock launcher mark with a matching native splash
 
-## Development
+## Testing
+
+Behavior tests drive the real UI and domain code through the app composition
+root with in-memory SQLite and fake platform boundaries (`test/harness`).
+Persistence is exercised by recreating the composition root against the same
+database.
 
 ```sh
 flutter pub get
-flutter run
-```
-
-## Tests
-
-```sh
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze
 flutter test
 ```
 
-Behavior tests drive the real UI and domain code through the app composition
-root against an in-memory SQLite database with fake platform boundaries.
+## Launcher icon and splash
 
-## Regenerating the launcher icon
+Regenerate the checkmark/clock mark for every Android density from its vector
+painter (`tool/tictac_mark.dart`):
 
 ```sh
-dart run tool/generate_icons.dart
+flutter test tool/generate_launcher_icons.dart
 ```
 
-## Continuous integration
+## CI
 
-GitHub Actions runs formatting, static analysis, and the test suite on every
-push and pull request (`.github/workflows/ci.yml`).
+GitHub Actions (`.github/workflows/ci.yml`) runs code generation checks,
+formatting, static analysis, and the test suite on every push and PR.

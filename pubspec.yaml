@@ -31,19 +31,21 @@ dev_dependencies:
   build_runner: ^2.17.1
   drift_dev: ^2.35.3
   sqlite3: ^3.9.2
-  image: ^4.13.1
 
 flutter:
   uses-material-design: true
 
+  # Bundled rounded typography (Nunito Sans, SIL OFL — see
+  # assets/fonts/OFL.txt). No runtime font fetching.
   fonts:
     - family: Nunito Sans
       fonts:
-        - asset: assets/fonts/NunitoSans-Variable.ttf
+        - asset: assets/fonts/NunitoSans-Regular.ttf
           weight: 400
-        - asset: assets/fonts/NunitoSans-Variable.ttf
+        - asset: assets/fonts/NunitoSans-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/NunitoSans-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/NunitoSans-Variable.ttf
+        - asset: assets/fonts/NunitoSans-Bold.ttf
           weight: 700
-        - asset: assets/fonts/NunitoSans-Variable.ttf
-          weight: 800
