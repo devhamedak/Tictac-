@@ -5,27 +5,50 @@ import '../features/tasks/presentation/quick_add_task_sheet.dart';
 
 /// The app shell: bottom navigation across Today, Tasks, and Categories,
 /// with the prominent Add Task action on every primary screen.
-class AppShell extends StatelessWidget {
+class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell>
+    with SingleTickerProviderStateMixin {
+  Future<void> _addTask() async {
+    // Reduced-motion preference: the sheet appears and dismisses instantly.
+    final reducedMotion = MediaQuery.of(context).disableAnimations;
+    final controller = reducedMotion
+        ? AnimationController(
+            vsync: this,
+            duration: Duration.zero,
+            reverseDuration: Duration.zero,
+          )
+        : null;
+    await showQuickAddTaskSheet(
+      context,
+      transitionAnimationController: controller,
+    );
+    controller?.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: shell,
+      body: widget.shell,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showQuickAddTaskSheet(context),
+        onPressed: _addTask,
         tooltip: 'Add Task',
         icon: const Icon(Icons.add),
         label: const Text('Add Task'),
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
+        selectedIndex: widget.shell.currentIndex,
         // Tapping a destination always lands on that section's root, so
         // Categories shows the list even though the app opens in Inbox.
         onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: true),
+            widget.shell.goBranch(index, initialLocation: true),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.wb_sunny_outlined),

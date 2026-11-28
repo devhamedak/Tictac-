@@ -65,6 +65,43 @@ class _TictacRouterAppState extends State<_TictacRouterApp> {
       title: 'Tictac',
       theme: buildTictacTheme(),
       routerConfig: _router,
+      builder: (context, child) {
+        // Reduced-motion preference: swap route transitions for instant
+        // swaps instead of slides/fades.
+        final reducedMotion =
+            MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+        if (!reducedMotion) return child!;
+        return Theme(
+          data: Theme.of(context).copyWith(
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: _InstantPageTransitionsBuilder(),
+                TargetPlatform.iOS: _InstantPageTransitionsBuilder(),
+                TargetPlatform.fuchsia: _InstantPageTransitionsBuilder(),
+                TargetPlatform.linux: _InstantPageTransitionsBuilder(),
+                TargetPlatform.macOS: _InstantPageTransitionsBuilder(),
+                TargetPlatform.windows: _InstantPageTransitionsBuilder(),
+              },
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
   }
+}
+
+/// A [PageTransitionsBuilder] with no animation, used when the user has
+/// asked the system for reduced motion.
+class _InstantPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _InstantPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

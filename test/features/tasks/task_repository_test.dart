@@ -15,6 +15,7 @@ void main() {
       // Blank and over-length titles are rejected, never silently persisted.
       await expectLater(repo.createTask(title: '   '), throwsArgumentError);
       await expectLater(repo.createTask(title: 'a' * 201), throwsArgumentError);
+      await expectLater(repo.createTask(title: 'a\nb'), throwsArgumentError);
 
       // Valid titles are trimmed before persistence.
       final task = await repo.createTask(title: '  Buy milk  ');

@@ -22,6 +22,11 @@ final class TitleTooLong extends TaskTitleResult {
   const TitleTooLong();
 }
 
+/// The input contains a line break; titles are single-line.
+final class MultiLineTitle extends TaskTitleResult {
+  const MultiLineTitle();
+}
+
 /// Validation rules for a Task title.
 ///
 /// Titles are required, single-line, and bounded; input is trimmed before
@@ -32,6 +37,9 @@ abstract final class TaskTitle {
   static TaskTitleResult parse(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return const BlankTaskTitle();
+    if (trimmed.contains('\n') || trimmed.contains('\r')) {
+      return const MultiLineTitle();
+    }
     if (trimmed.characters.length > maxLength) return const TitleTooLong();
     return ValidTaskTitle(trimmed);
   }

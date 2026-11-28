@@ -24,6 +24,12 @@ void main() {
       expect(TaskTitle.parse('a' * 201), isA<TitleTooLong>());
     });
 
+    test('rejects titles containing line breaks (single-line rule)', () {
+      expect(TaskTitle.parse('one\ntwo'), isA<MultiLineTitle>());
+      expect(TaskTitle.parse('one\rtwo'), isA<MultiLineTitle>());
+      expect(TaskTitle.parse('one\r\ntwo'), isA<MultiLineTitle>());
+    });
+
     test('counts characters as the user perceives them', () {
       // 200 emoji extended grapheme clusters must be accepted.
       final title = List.filled(200, '👍').join();

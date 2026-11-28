@@ -6,11 +6,15 @@ import '../domain/task_title.dart';
 
 /// Opens the quick-add sheet: capture a Task with only its title. No Due
 /// date/time is set implicitly and Priority defaults to None.
-Future<void> showQuickAddTaskSheet(BuildContext context) {
+Future<void> showQuickAddTaskSheet(
+  BuildContext context, {
+  AnimationController? transitionAnimationController,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
+    transitionAnimationController: transitionAnimationController,
     builder: (context) => const QuickAddTaskSheet(),
   );
 }
@@ -44,6 +48,8 @@ class _QuickAddTaskSheetState extends ConsumerState<QuickAddTaskSheet> {
           () => _error =
               'Titles can be at most ${TaskTitle.maxLength} characters.',
         );
+      case MultiLineTitle():
+        setState(() => _error = 'Titles must be a single line.');
     }
   }
 
