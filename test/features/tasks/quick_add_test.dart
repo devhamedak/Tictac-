@@ -4,6 +4,46 @@ import 'package:material_ui/material_ui.dart';
 import '../../harness/tictac_harness.dart';
 
 void main() {
+  testWidgets('quick-add offers all five Priorities with None as the '
+      'default, and the chosen Priority persists across app recreation', (
+    tester,
+  ) async {
+    final harness = TictacHarness();
+    await tester.launchTictac(harness);
+
+    await tester.tap(find.byTooltip('Add Task'));
+    await tester.pumpAndSettle();
+
+    // Quick-add offers every Priority; None remains the default.
+    for (final label in ['None', 'Low', 'Medium', 'High', 'Urgent']) {
+      expect(find.text(label), findsOneWidget);
+    }
+
+    // Capturing without choosing keeps None, which stays quiet in the list.
+    await tester.enterText(find.byType(TextField), 'Quiet task');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('None'), findsNothing);
+
+    // Choosing Urgent shows the emphatic cue next to the new Task.
+    await tester.tap(find.byTooltip('Add Task'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Loud task');
+    await tester.tap(find.text('Urgent'));
+    await tester.pump();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Urgent'), findsOneWidget);
+    expect(find.byIcon(Icons.priority_high), findsOneWidget);
+
+    // The selected Priority survives app recreation.
+    await tester.restartTictac(harness);
+    expect(find.text('Urgent'), findsOneWidget);
+
+    await tester.disposeTictac(harness);
+  });
+
   testWidgets('quick-add captures a trimmed Task into the Inbox and it '
       'survives app recreation', (tester) async {
     final harness = TictacHarness();

@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart' show SizedBox;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tictac/src/app/tictac_app.dart';
 import 'package:tictac/src/core/persistence/app_database.dart';
@@ -15,7 +16,8 @@ class TictacHarness {
       reminderScheduler = FakeReminderScheduler(),
       permissions = FakePermissionGateway(),
       imagePicker = FakeImagePickerGateway(),
-      attachmentStorage = FakeAttachmentStorage();
+      attachmentStorage = FakeAttachmentStorage(),
+      urlLauncher = FakeUrlLauncher();
 
   final AppDatabase database;
   final TestClock clock;
@@ -23,14 +25,17 @@ class TictacHarness {
   final FakePermissionGateway permissions;
   final FakeImagePickerGateway imagePicker;
   final FakeAttachmentStorage attachmentStorage;
+  final FakeUrlLauncher urlLauncher;
 
-  TictacApp buildApp() => TictacApp(
+  TictacApp buildApp({List<Override> overrides = const []}) => TictacApp(
     database: database,
     clock: clock,
     reminderScheduler: reminderScheduler,
     permissions: permissions,
     imagePicker: imagePicker,
     attachmentStorage: attachmentStorage,
+    urlLauncher: urlLauncher,
+    overrides: overrides,
   );
 
   /// Closes the in-memory database, releasing drift's stream-query timers.
@@ -40,8 +45,11 @@ class TictacHarness {
 extension TictacTester on WidgetTester {
   /// Pumps a fresh app composition root against this harness, simulating an
   /// app (re)start against the same local data.
-  Future<void> launchTictac(TictacHarness harness) async {
-    await pumpWidget(harness.buildApp());
+  Future<void> launchTictac(
+    TictacHarness harness, {
+    List<Override> overrides = const [],
+  }) async {
+    await pumpWidget(harness.buildApp(overrides: overrides));
     await pumpAndSettle();
   }
 

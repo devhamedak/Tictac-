@@ -12,6 +12,7 @@ abstract final class TictacColors {
   static const Color ink = Color(0xFF3E2C22); // warm-neutral foreground
   static const Color inkSoft = Color(0xFF6B584B); // secondary foreground
   static const Color terracotta = Color(0xFFB23A17); // errors / destructive
+  static const Color orangeDeep = Color(0xFFC85A10); // High Priority cue
 }
 
 ThemeData buildTictacTheme() {

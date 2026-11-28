@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers.dart';
+import '../domain/task.dart';
 import '../domain/task_title.dart';
+import 'priority_selector.dart';
 
-/// Opens the quick-add sheet: capture a Task with only its title. No Due
-/// date/time is set implicitly and Priority defaults to None.
+/// Opens the quick-add sheet: capture a Task from its title and an optional
+/// Priority (None by default). No Due date/time is set implicitly.
 Future<void> showQuickAddTaskSheet(
   BuildContext context, {
   AnimationController? transitionAnimationController,
@@ -29,6 +31,7 @@ class QuickAddTaskSheet extends ConsumerStatefulWidget {
 class _QuickAddTaskSheetState extends ConsumerState<QuickAddTaskSheet> {
   final _controller = TextEditingController();
   String? _error;
+  Priority _priority = Priority.none;
 
   @override
   void dispose() {
@@ -39,7 +42,9 @@ class _QuickAddTaskSheetState extends ConsumerState<QuickAddTaskSheet> {
   Future<void> _submit() async {
     switch (TaskTitle.parse(_controller.text)) {
       case ValidTaskTitle(:final value):
-        await ref.read(taskRepositoryProvider).createTask(title: value);
+        await ref
+            .read(taskRepositoryProvider)
+            .createTask(title: value, priority: _priority);
         if (mounted) Navigator.of(context).pop();
       case BlankTaskTitle():
         setState(() => _error = 'Enter a title.');
@@ -88,6 +93,13 @@ class _QuickAddTaskSheetState extends ConsumerState<QuickAddTaskSheet> {
               if (_error != null) setState(() => _error = null);
             },
             onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: 12),
+          // Quick capture shares the full editor's Priority behavior: all
+          // five values with label and icon cues, None as the quiet default.
+          PrioritySelector(
+            selected: _priority,
+            onSelected: (priority) => setState(() => _priority = priority),
           ),
           const SizedBox(height: 12),
           FilledButton.icon(

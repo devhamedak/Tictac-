@@ -3,6 +3,7 @@ import 'package:tictac/src/core/platform/clock.dart';
 import 'package:tictac/src/core/platform/image_picker_gateway.dart';
 import 'package:tictac/src/core/platform/permission_gateway.dart';
 import 'package:tictac/src/core/platform/reminder_scheduler.dart';
+import 'package:tictac/src/core/platform/url_launcher_gateway.dart';
 
 /// A [Clock] controlled by the test.
 class TestClock implements Clock {
@@ -54,6 +55,19 @@ class FakeImagePickerGateway implements ImagePickerGateway {
 
   @override
   Future<List<PickedImage>> pickImages() async => nextPick;
+}
+
+/// A [UrlLauncherGateway] that records launches instead of opening a real
+/// browser.
+class FakeUrlLauncher implements UrlLauncherGateway {
+  final List<Uri> launched = [];
+  bool result = true;
+
+  @override
+  Future<bool> launch(Uri uri) async {
+    launched.add(uri);
+    return result;
+  }
 }
 
 /// An [AttachmentStorage] that keeps files in memory.

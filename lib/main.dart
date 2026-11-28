@@ -9,6 +9,7 @@ import 'src/core/platform/clock.dart';
 import 'src/core/platform/image_picker_gateway.dart';
 import 'src/core/platform/permission_gateway.dart';
 import 'src/core/platform/reminder_scheduler.dart';
+import 'src/core/platform/url_launcher_gateway.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +33,7 @@ Future<void> main() async {
       permissions: const DeniedPermissionGateway(),
       imagePicker: const UnsupportedImagePickerGateway(),
       attachmentStorage: const UnsupportedAttachmentStorage(),
+      urlLauncher: const AppUrlLauncher(),
     ),
   );
 }

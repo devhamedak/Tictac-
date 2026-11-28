@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../domain/task.dart';
+import 'priority_badge.dart';
 
 /// A titled empty state with a helpful hint.
 class EmptyState extends StatelessWidget {
@@ -50,7 +53,8 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// A read-only Task row in a list.
+/// A read-only Task row in a list. Tapping opens the Task's details;
+/// Priority cues appear beside every Priority other than the quiet None.
 class TaskListTile extends StatelessWidget {
   const TaskListTile({super.key, required this.task});
 
@@ -59,19 +63,27 @@ class TaskListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                task.title,
-                style: Theme.of(context).textTheme.bodyLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => context.push(AppRoutes.taskDetails(task.id)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  task.title,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-          ],
+              if (task.priority != Priority.none) ...[
+                const SizedBox(width: 12),
+                PriorityBadge(priority: task.priority),
+              ],
+            ],
+          ),
         ),
       ),
     );

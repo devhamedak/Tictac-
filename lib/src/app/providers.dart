@@ -6,6 +6,7 @@ import '../core/platform/clock.dart';
 import '../core/platform/image_picker_gateway.dart';
 import '../core/platform/permission_gateway.dart';
 import '../core/platform/reminder_scheduler.dart';
+import '../core/platform/url_launcher_gateway.dart';
 import '../features/tasks/data/task_repository.dart';
 import '../features/tasks/domain/task.dart';
 
@@ -35,6 +36,10 @@ final attachmentStorageProvider = Provider<AttachmentStorage>(
   (_) => throw UnimplementedError('Override at the composition root.'),
 );
 
+final urlLauncherProvider = Provider<UrlLauncherGateway>(
+  (_) => throw UnimplementedError('Override at the composition root.'),
+);
+
 final taskRepositoryProvider = Provider<TaskRepository>(
   (ref) => DriftTaskRepository(
     ref.watch(appDatabaseProvider),
@@ -50,4 +55,9 @@ final inboxTasksProvider = StreamProvider<List<Task>>(
 /// All Active Tasks regardless of Category.
 final activeTasksProvider = StreamProvider<List<Task>>(
   (ref) => ref.watch(taskRepositoryProvider).watchActiveTasks(),
+);
+
+/// A single Task, or null when it no longer exists.
+final taskProvider = StreamProvider.family<Task?, int>(
+  (ref, id) => ref.watch(taskRepositoryProvider).watchTask(id),
 );

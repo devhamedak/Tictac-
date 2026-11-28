@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import '../features/categories/presentation/categories_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/tasks/presentation/inbox_screen.dart';
+import '../features/tasks/presentation/task_details_screen.dart';
+import '../features/tasks/presentation/task_editor_screen.dart';
 import '../features/tasks/presentation/tasks_screen.dart';
 import '../features/today/presentation/today_screen.dart';
 import 'app_shell.dart';
@@ -13,6 +15,9 @@ abstract final class AppRoutes {
   static const categories = '/categories';
   static const inbox = '/categories/inbox';
   static const settings = '/settings';
+
+  static String taskDetails(int id) => '/task/$id';
+  static String taskEditor(int id) => '/task/$id/edit';
 }
 
 GoRouter buildRouter() {
@@ -58,6 +63,19 @@ GoRouter buildRouter() {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/task/:id',
+        builder: (context, state) =>
+            TaskDetailsScreen(taskId: int.parse(state.pathParameters['id']!)),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (context, state) => TaskEditorScreen(
+              taskId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+        ],
       ),
     ],
   );
